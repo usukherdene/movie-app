@@ -5,7 +5,7 @@ export const requestMovieData = async <T>(path: string): Promise<T> => {
     try {
         const apiKey = process.env.TMDB_API_KEY;
 
-        const response = await fetch(`https://api.themoviedb.org/3/search/movie${path}?api_key=${apiKey}`, { next: { revalidate: 3600 } });
+        const response = await fetch(`https://api.themoviedb.org/3/movie/${path}?api_key=${apiKey}`, { next: { revalidate: 3600 } });
 
         const result = await response.json();
 
@@ -24,7 +24,7 @@ const getSlot = (index: number) => ({
 
 
 export const getNowPlayingMovies = cache(async() => {
-    const movies = await requestMovieData<{ results: Movie[] }>("now_playing");
+    const movies = await requestMovieData<{results: Movie[]}>("now_playing");
 
     return movies.results.map((movie, index) => ({ ...movie, ...getSlot(index) }));
 });

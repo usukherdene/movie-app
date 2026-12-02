@@ -2,10 +2,9 @@
 
 import { Clapperboard, ScanLine, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
-import type { ReactNode } from "react";
 
 
-export default function Header ({ children }: { children: ReactNode }) {
+export default function Header () {
     const { resolvedTheme, setTheme } = useTheme();
   return (
     <header className="relative z-[1] w-full border-b border-[#D6D3D1] py-4 dark:border-[#525252]">

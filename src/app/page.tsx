@@ -11,8 +11,8 @@ const HomePage = async () => {
   console.log(movies)
   return (
     <div>
-      <Header children={undefined}/>
-      <Main/>
+      <Header/>
+      <Main movies={movies}/>
     </div>
   )
 }

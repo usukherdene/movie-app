@@ -1,7 +1,11 @@
 import { Search, SlidersHorizontal } from "lucide-react";
 import { CardFeed } from "./card/CardFeed";
 
-export const MovieSection = () => {
+type Props = {
+  movies: Movie[];
+};
+
+export const MovieSection = ({ movies }: Props) => {
   return (
     <div className='w-full h-[1000px] sm:px-5 md:px-8 lg:px-8 xl:px-8'>
         <div className='w-full h-[59px] mt-12 flex justify-between items-end'>
