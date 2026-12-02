@@ -1,4 +1,5 @@
 import { Search, SlidersHorizontal } from "lucide-react";
+import { CardFeed } from "./card/CardFeed";
 
 export const MovieSection = () => {
   return (
@@ -15,10 +16,13 @@ export const MovieSection = () => {
                 <input type="text" placeholder='Find your next movie' className="placeholder:text-[#737373] placeholder:font-normal focus:outline-none focus:ring-0 focus:border-transparent"/>
             </div>
         </div>
-        <div className='w-full h-[28px] bg-blue-500 mt-8'>
-            <SlidersHorizontal className="text-[#737373]" size={16}/>
+        <div className='w-full h-[28px] mt-8 flex gap-2'>
+            <div className="flex justify-center items-center w-[28px] h-[28px] mr-2">
+                <SlidersHorizontal className="text-[#737373] dark:text-[#A1A1A1]" size={16}/>
+            </div>
+            <div className="bg-[#FFFFFF] border border-[#D6D3D1] rounded-full px-3 h-[28px] flex items-center text-[12.8px] text-[#0A0A0A] font-medium dark:border-[#525252] dark:text-[#FAFAFA] dark:bg-[#FFFFFF0B]">All halls</div>
         </div>
-        <div className='w-full h-[900px] bg-blue-500 mt-8'></div>
+        <CardFeed movies={[]} />
     </div>
   )
 }
