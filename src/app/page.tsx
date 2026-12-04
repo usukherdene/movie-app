@@ -1,20 +1,19 @@
 "use server";
 
-import { Main } from "@/src/app/components/Main"
-import Header from "@/src/app/components/Header";
+import { Main } from "@/src/app/components/homepage/Main";
+import Header from "@/src/app/components/homepage/Header";
 import { getNowPlayingMovies } from "./libs/tmdb";
-
 
 const HomePage = async () => {
   const movies = await getNowPlayingMovies();
 
-  console.log(movies)
+  console.log(movies);
   return (
     <div>
-      <Header/>
-      <Main movies={movies}/>
+      <Header />
+      <Main movies={movies} />
     </div>
-  )
-}
+  );
+};
 
 export default HomePage;
