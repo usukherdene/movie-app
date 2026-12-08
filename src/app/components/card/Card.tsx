@@ -11,7 +11,7 @@ export const Card = ({ movie }: CardProps) => {
   const movieGenres = movie.genre_ids.map((genre) => GENRES[genre]).join(" · ");
 
   return (
-    <Link href={`/movie/${movie.id}`}>
+    <Link href={`/movies/${movie.id}`}>
   <div className="w-full min-w-0 min-h-[435px] rounded-[16px] shadow-[0_4px_10px_1px_rgba(0,0,0,0.25)] hover:border-[#D6D3D1] flex flex-col overflow-hidden dark:bg-[#171717] dark:border-[#525252] border">
     <div className="w-full h-[500px] sm:h-[297px] shrink-0 relative overflow-hidden">
       <img

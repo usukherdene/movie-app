@@ -26,3 +26,33 @@ export const getNowPlayingMovies = cache(async () => {
 
   return movies.results.map((movie, index) => ({ ...movie, ...getSlot(index) }));
 });
+
+type MovieDetails = Movie & {
+  videos: {
+    results: {
+      key: string;
+      name: string;
+      site: string;
+      type: string;
+    }[];
+  };
+  credits: {
+    cast: {
+      id: number;
+      name: string;
+      character: string;
+      profile_path: string | null;
+    }[];
+    crew: {
+      id: number;
+      name: string;
+      job: string;
+    }[];
+  };
+};
+
+export const getMovieById = cache(async (id: string) => {
+  return requestMovieData<MovieDetails>(
+    `${id}?append_to_response=videos,credits`
+  );
+});

@@ -1,9 +1,20 @@
+import { Header } from "./components/Header";
+import { FeaturedMovie } from "./components/FeaturedMovie";
+import { getMovieById } from "@/src/app/libs/tmdb";
 
 
-const Detailpage = () => {
+
+export default async function MovieDetail({params}: {params: Promise<{ id: string }>;}) {
+
+  const { id } = await params;
+
+  const movie = await getMovieById(id);
+
+
   return (
-    <div>Detailpage</div>
-  )
+    <div>
+      <Header />
+      <FeaturedMovie />
+    </div>
+  );
 }
-
-export default Detailpage
