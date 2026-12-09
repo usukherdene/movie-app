@@ -12,9 +12,6 @@ export const MovieSection = ({ movies }: Props) => {
 
   const [search, setSearch] = useState("");
 
-  const filteredMovies = movies.filter((movie) =>
-  movie.title.toLowerCase().includes(search.toLowerCase()));
-
 
   return (
     <div className="w-full sm:px-5 md:px-8 lg:px-8 xl:px-8">

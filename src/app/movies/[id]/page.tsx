@@ -10,12 +10,10 @@ export default async function MovieDetail({params}: {params: Promise<{ id: strin
 
   const movie = await getMovieById(id);
 
-  console.log(movie)
-
   return (
     <div>
       <Header />
-      <FeaturedMovie />
+      <FeaturedMovie movie={movie}/>
     </div>
   );
 }

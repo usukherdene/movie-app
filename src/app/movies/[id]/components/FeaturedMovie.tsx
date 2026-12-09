@@ -1,8 +1,15 @@
 import { ArrowLeft, Star, Clock, Calendar } from "lucide-react";
 import { Badge } from "@/src/components/ui/badge";
 
-export const FeaturedMovie = () => {
 
+
+type Props = {
+  movie: MovieDetails;
+};
+
+
+
+export const FeaturedMovie = ({movie}: Props) => {
   
   return (
     <div className="relative mx-auto w-full h-[462px] sm:h-[521px]">
