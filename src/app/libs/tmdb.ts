@@ -5,7 +5,11 @@ import { cache } from "react";
 export const requestMovieData = async <T>(path: string): Promise<T> => {
   const apiKey = process.env.TMDB_API_KEY;
 
-  const response = await fetch(`https://api.themoviedb.org/3/movie/${path}?api_key=${apiKey}`,{ next: { revalidate: 3600 }, });
+  const url = `https://api.themoviedb.org/3/movie/${path}${path.includes("?") ? "&" : "?"}api_key=${apiKey}`;
+
+  const response = await fetch(url, {
+    next: { revalidate: 3600 },
+  });
 
   const result = await response.json();
 
@@ -29,6 +33,8 @@ export const getNowPlayingMovies = cache(async () => {
 
 export const getMovieById = cache(async (id: string) => {
   const movieDetails = await requestMovieData<MovieDetails>(`${id}?append_to_response=videos,credits`);
+
+  console.log("Movie Details:", movieDetails);
 
   return movieDetails;
 });

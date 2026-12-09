@@ -16,6 +16,10 @@ type Movie = {
   poster_path: string;
   vote_average: number;
   overview: string;
+  runtime: number;
+  genres: {
+    id: number
+  }[];
 };
 
 type MovieDetails = Movie & {
