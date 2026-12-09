@@ -1,8 +1,9 @@
 import { Header } from "./components/Header";
 import { FeaturedMovie } from "./components/FeaturedMovie";
 import { getMovieById } from "@/src/app/libs/tmdb";
+import { Booking } from "./components/Booking";
 
-
+export const instant = false;
 
 export default async function MovieDetail({params}: {params: Promise<{ id: string }>;}) {
 
@@ -14,6 +15,7 @@ export default async function MovieDetail({params}: {params: Promise<{ id: strin
     <div>
       <Header />
       <FeaturedMovie movie={movie}/>
+      <Booking />
     </div>
   );
 }
