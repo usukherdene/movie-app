@@ -33,7 +33,7 @@ export const FeaturedMovie = ({ movies }: { movies: Movie[] }) => {
         </div>
         <div className="text-[#D4D4D8] text-[14px] font-normal leading-[18px] w-[50%] mt-5">{movies[0].overview}</div>
         <div className="w-full h-[48px] flex gap-3 items-center mt-8 mb-16">
-          <Link href={`/movie/${movies[0].id}`}>
+          <Link href={`/movies/${movies[0].id}`}>
           <div className="w-[174px] h-12 rounded-[10px] border border-black bg-[#82181A] flex items-center justify-center gap-1.5 transition-transform duration-1000 hover:bg-[#71050C] cursor-pointer">
             <Sofa size={16} className="text-white"/>
             <div className="text-white">Get tickets</div>

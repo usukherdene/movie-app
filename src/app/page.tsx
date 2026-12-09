@@ -8,7 +8,6 @@ import { Footer } from "./components/homepage/Footer";
 const HomePage = async () => {
   const movies = await getNowPlayingMovies();
 
-  console.log(movies);
   return (
     <div>
       <Header />

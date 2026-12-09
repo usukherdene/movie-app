@@ -17,3 +17,27 @@ type Movie = {
   vote_average: number;
   overview: string;
 };
+
+type MovieDetails = Movie & {
+  videos: {
+    results: {
+      key: string;
+      name: string;
+      site: string;
+      type: string;
+    }[];
+  };
+  credits: {
+    cast: {
+      id: number;
+      name: string;
+      character: string;
+      profile_path: string | null;
+    }[];
+    crew: {
+      id: number;
+      name: string;
+      job: string;
+    }[];
+  };
+};

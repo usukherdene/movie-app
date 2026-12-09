@@ -3,6 +3,7 @@ import { Badge } from "@/src/components/ui/badge";
 
 export const FeaturedMovie = () => {
 
+  
   return (
     <div className="relative mx-auto w-full h-[462px] sm:h-[521px]">
   <div className="absolute inset-0 mx-auto w-full z-10 bg-[linear-gradient(180deg,rgba(9,9,11,0)_0%,#09090B_100%)]">
