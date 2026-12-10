@@ -15,7 +15,7 @@ export default async function MovieDetail({params}: {params: Promise<{ id: strin
     <div>
       <Header />
       <FeaturedMovie movie={movie}/>
-      <Booking />
+      <Booking movie={movie}/>
     </div>
   );
 }

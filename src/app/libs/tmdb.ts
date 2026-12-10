@@ -32,7 +32,16 @@ export const getNowPlayingMovies = cache(async () => {
 });
 
 export const getMovieById = cache(async (id: string) => {
-  const movieDetails = await requestMovieData<MovieDetails>(`${id}?append_to_response=videos,credits`);
+  const movieDetails = await requestMovieData<MovieDetails>(
+    `${id}?append_to_response=videos,credits`,
+  );
 
-  return movieDetails;
+  const movies = await getNowPlayingMovies();
+  const currentMovie = movies.find((movie) => movie.id === Number(id));
+
+  return {
+    ...movieDetails,
+    hall: currentMovie?.hall,
+    time: currentMovie?.time,
+  };
 });

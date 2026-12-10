@@ -22,7 +22,9 @@ type Movie = {
   }[];
 };
 
-type MovieDetails = Movie & {
+type MovieDetails = Omit<Movie, "hall" | "time"> & {
+  hall?: string;
+  time?: string;
   videos: {
     results: {
       key: string;
