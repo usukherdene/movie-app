@@ -9,6 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import Link from "next/link";
 
 
 
@@ -36,13 +37,12 @@ export const FeaturedMovie = ({movie,}: Props) => {
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,9,11,0.3)_0%,rgba(9,9,11,0.85)_55%,#09090B_100%)]"/>
       </div>
   <div className="absolute inset-0 mx-auto w-full max-w-[80rem] z-20 px-8 sm:px-5 py-10 flex flex-col gap-8">
-    <div className="w-[108px] h-[16px] flex items-center gap-2 text-[#9F9FA9]">
-      <ArrowLeft size={15} />
+    <Link href="/" className="w-[118px] h-[16px] flex items-center gap-2 text-[#9F9FA9]">
+      <ArrowLeft size={16} />
       <div className="text-white text-[12px] font-normal">
         Back to movies
       </div>
-    </div>
-
+    </Link>
     <div className="w-full h-[332px] flex items-end gap-10">
       <div className="w-[176px] h-[264px] shrink-0 rounded-[14px] overflow-hidden">
         <img src={`https://image.tmdb.org/t/p/w500/${movie.poster_path}`} alt="" />

@@ -3,7 +3,9 @@
 import { HALLS, hallIds, SHOWTIMES } from "@/src/app/components/constants/halls"
 import { useState } from "react";
 import { addDays, format, isSameDay, isToday, isTomorrow } from 'date-fns';
-import { BookSeats } from "./BookSeats";
+import { SeatScreen } from "./SeatScreen";
+import { ChooseSeat } from "./ChooseSeat";
+import { BookingCard } from "./BookingCard";
 
 type BookingProps = {
   movie: MovieDetails;
@@ -60,20 +62,7 @@ export const Booking = ({ movie }: BookingProps) => {
                         </div>
                         <div className="text-[12px] font-normal text-[#737373]">Hall {movie.hall}</div>
                     </div>
-                    <div className="w-full h-full flex flex-col justify-between">
-                        <div className="w-full h-[507px] flex justify-center items-center">
-                            <div className="w-[564px] h-[425px] flex flex-col gap-10 items-center">
-                                <div className="w-[451px] h-[45.5px] flex flex-col justify-between">
-                                    <div className="w-full h-[16px]">
-                                        <svg width="452" height="16" viewBox="0 0 452 16" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-[0px_5px_4px_rgba(255,100,103,0.45)]">
-                                        <path d="M0 16C0 11.7565 23.768 7.68687 66.0752 4.68629C108.383 1.68571 165.763 0 225.595 0C285.427 0 342.807 1.68571 385.115 4.68629C427.422 7.68687 451.19 11.7565 451.19 16" stroke-width="2" stroke="#FF6467"/>
-                                        </svg>
-                                    </div>
-                                    <div className="w-full h-[12px] text-[9px] font-normal text-[#737373] tracking-[4.5px] flex justify-center">SCREEN THIS WAY</div>
-                                </div>
-                                    <BookSeats movie={movie}/>
-                            </div>
-                        </div>
+                    {selected ? (<SeatScreen movie={movie}/>) : (<ChooseSeat/>)}
                         <div className="w-full h-[16.5px] flex gap-5 justify-center">
                             <div className="h-full flex items-center gap-2">
                                 <div className="w-[12px] h-[12px] rounded-[4px] bg-[#71717B4D]"></div>
@@ -93,9 +82,8 @@ export const Booking = ({ movie }: BookingProps) => {
                             </div>
                         </div>
                         <div className="w-full h-[15px] text-[#737373] text-[10px] font-normal flex justify-center"> seats · Standard ₮ 20,000 · Select up to 8 · Use arrow keys to move between seats</div>
-                    </div>
                 </div>
-                <div className="w-[300px] h-[336px] bg-blue-500 "></div>
+                <BookingCard selected={selected} dates={dates}/>
             </div>
         </div>
     </div>
