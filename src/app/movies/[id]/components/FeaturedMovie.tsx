@@ -38,7 +38,7 @@ export const FeaturedMovie = ({movie,}: Props) => {
   <div className="absolute inset-0 mx-auto w-full max-w-[80rem] z-20 px-8 sm:px-5 py-10 flex flex-col gap-8">
     <div className="w-[108px] h-[16px] flex items-center gap-2 text-[#9F9FA9]">
       <ArrowLeft size={15} />
-      <div className="text-[#9F9FA9] text-[12px] font-normal">
+      <div className="text-white text-[12px] font-normal">
         Back to movies
       </div>
     </div>
