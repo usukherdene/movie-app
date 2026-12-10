@@ -1,6 +1,20 @@
+import { HALLS } from "@/src/app/components/constants/halls"
 
-export const BookSeats = () => {
+
+type BookingProps = {
+  movie: MovieDetails;
+};
+
+export const BookSeats = ({movie}: BookingProps) => {
+
+    const hallId = movie.hall;
+    const hall = hallId && hallId in HALLS ? HALLS[hallId as keyof typeof HALLS] : undefined;
+
   return (
-    <div className="bg-blue-500 w-full h-full">BookSeats</div>
+    <div>
+    {Array.from({ length:hall.rows }, (_, index) => (
+      <div key={index}>...</div>
+    ))}
+  </div>
   )
 }

@@ -71,7 +71,7 @@ export const Booking = ({ movie }: BookingProps) => {
                                     </div>
                                     <div className="w-full h-[12px] text-[9px] font-normal text-[#737373] tracking-[4.5px] flex justify-center">SCREEN THIS WAY</div>
                                 </div>
-                                    <BookSeats/>
+                                    <BookSeats movie={movie}/>
                             </div>
                         </div>
                         <div className="w-full h-[16.5px] flex gap-5 justify-center">
