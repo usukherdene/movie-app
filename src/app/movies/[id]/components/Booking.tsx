@@ -21,6 +21,20 @@ export const Booking = ({ movie }: BookingProps) => {
 
     const [selected, setSelected] = useState(false);
 
+    const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
+
+    const isStarted = (() => {
+    if (!movie.time) return false;
+
+    const showtime = new Date(selectedDate);
+    const [hours, minutes] = movie.time.split(":").map(Number);
+
+    showtime.setHours(hours, minutes, 0, 0);
+
+    showtime.setHours(showtime.getHours() - 1);
+    return new Date() >= showtime;
+    })();
+
 
   return (
     <div className='w-[1280px] h-[971px] mx-auto px-8 py-12'>
@@ -46,10 +60,10 @@ export const Booking = ({ movie }: BookingProps) => {
                         </button>
                         ))}
                     </div>
-                    <div 
-                        onClick={() => setSelected(!selected)}
-                        className={`w-[73px] h-[48px] border rounded-[10px] flex items-center justify-center ${selected ? "bg-[#1717171A] text-black border-black" : "bg-white text-black border-[#D6D3D1]"}`}>
-                            {movie.time ?? "No screening"}
+                    <div onClick={() => {
+                        if (!isStarted) setSelected(!selected);}}
+                        className={`w-[73px] h-[48px] border rounded-[10px] flex items-center justify-center ${isStarted ? "bg-[#F5F5F5] text-[#A3A3A3] border-[#D6D3D1] cursor-not-allowed" : selected ? "bg-[#1717171A] text-black border-black" : "bg-white text-black border-[#D6D3D1] cursor-pointer"}`}>
+                        {isStarted ? "Started" : movie.time ?? "No screening"}
                     </div>
                 </div>
             </div>
@@ -83,7 +97,7 @@ export const Booking = ({ movie }: BookingProps) => {
                         </div>
                         <div className="w-full h-[15px] text-[#737373] text-[10px] font-normal flex justify-center"> seats · Standard ₮ 20,000 · Select up to 8 · Use arrow keys to move between seats</div>
                 </div>
-                <BookingCard selected={selected} dates={dates}/>
+                <BookingCard selected={selected} selectedDate={selectedDate} movie={movie} selectedSeats={selectedSeats}/>
             </div>
         </div>
     </div>

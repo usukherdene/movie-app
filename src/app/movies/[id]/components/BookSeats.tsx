@@ -1,4 +1,5 @@
 import { HALLS } from "@/src/app/components/constants/halls";
+import { useState } from "react";
 
 type BookingProps = {
   movie: MovieDetails;
@@ -10,6 +11,8 @@ export const BookSeats = ({ movie }: BookingProps) => {
 
   const hall = hallId ? HALLS[hallId as keyof typeof HALLS] : undefined;
 
+  const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
+  
   if (!hall) return null;
 
   return (
@@ -33,9 +36,14 @@ export const BookSeats = ({ movie }: BookingProps) => {
                     <div
                         key={`column-${columnIndex}`}
                         className="flex">
-                            <button className={` ${isVip ? 
-                            "flex flex-col items-start w-8 h-8 px-[13.03px] pt-2 pb-[11px] bg-[#FE9A0033] text-[#461901] border-b border-b-[#E17100] border-b-[3px] rounded-t-[10px] rounded-b-[4px] flex-none text-[10px] font-medium": 
-                            "flex flex-col items-start w-8 h-8 px-[13.03px] pt-2 pb-[11px] bg-zinc-500/20 text-foreground border-b border-b-zinc-500/40 border-b-[3px] rounded-t-[10px] rounded-b-[4px] flex-none text-[10px] text-[#0A0A0A] font-medium"}`}>
+                            <button 
+                            onClick={() => {setSelectedSeats((prev) => prev.includes(seatId) ? prev.filter((seat) => seat !== seatId) : [...prev, seatId]);}}
+                            className={`flex flex-col items-start w-8 h-8 px-[13.03px] pt-2 pb-[11px] border-b border-b-[3px] rounded-t-[10px] rounded-b-[4px] flex-none text-[10px] font-medium transition-colors ${
+                            selectedSeats.includes(seatId) ? 
+                            "bg-[#171717] text-white border-b-[#171717]" : 
+                            isVip ? 
+                            "bg-[#FE9A0033] text-[#461901] border-b-[#E17100] hover:bg-[#FE9A0055]" : 
+                            "bg-zinc-500/20 text-[#0A0A0A] border-b-zinc-500/40 hover:bg-zinc-300"}`}>
                                 {columnIndex + 1}
                             </button>
                             {hall.aislesAfter.includes(columnIndex + 1) && (
