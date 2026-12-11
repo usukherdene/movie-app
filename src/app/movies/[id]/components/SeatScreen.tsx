@@ -2,9 +2,11 @@ import { BookSeats } from "./BookSeats";
 
 type BookingProps = {
   movie: MovieDetails;
+  selectedSeats: string[];
+  setSelectedSeats: React.Dispatch<React.SetStateAction<string[]>>;
 };
 
-export const SeatScreen = ({ movie }: BookingProps) => {
+export const SeatScreen = ({movie, selectedSeats, setSelectedSeats,}: BookingProps) => {
   return (
     <div className="w-full h-full flex flex-col justify-between rounded-[18px] border border-[#E5E5E5]">
                             <div className="w-full h-[507px] flex justify-center items-center">
@@ -17,7 +19,7 @@ export const SeatScreen = ({ movie }: BookingProps) => {
                                         </div>
                                         <div className="w-full h-[12px] text-[9px] font-normal text-[#737373] tracking-[4.5px] flex justify-center">SCREEN THIS WAY</div>
                                     </div>
-                                        <BookSeats movie={movie}/>
+                                        <BookSeats movie={movie} selectedSeats={selectedSeats} setSelectedSeats={setSelectedSeats}/>
                                 </div>
                             </div>
                         </div>
