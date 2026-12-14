@@ -19,8 +19,8 @@ export const FeaturedMovie = ({ movie }: Props) => {
   const trailer = movie.videos.results.find((video) => video.site === "YouTube" && video.type === "Trailer");
 
   return (
-    <div className="relative mx-auto w-full min-h-[600px] sm:min-h-[560px] lg:min-h-[521px]">
-      <div className="absolute inset-0 z-10">
+    <div className="relative mx-auto w-full min-h-[600px] sm:min-h-[560px] lg:min-h-[521px] rounded-[22px] overflow-hidden mt-5">
+      <div className="absolute inset-0 z-10 ">
         <img src={`https://image.tmdb.org/t/p/original/${movie.backdrop_path}`} alt="" className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,9,11,0.3)_0%,rgba(9,9,11,0.85)_55%,#09090B_100%)]" />
       </div>

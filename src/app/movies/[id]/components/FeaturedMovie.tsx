@@ -28,7 +28,7 @@ export const FeaturedMovie = ({ movie }: Props) => {
 
       {/* Content */}
       <div className="relative mx-auto w-full max-w-[80rem] z-10 px-4 sm:px-5 md:px-8 py-8 sm:py-10 flex flex-col gap-6 sm:gap-8">
-        <Link href="/" className="w-fit h-[16px] flex items-center gap-2 text-[#9F9FA9]">
+        <Link href="/" className="w-fit h-[16px] flex items-center gap-2 text-[#9F9FA9] dark:text-[#A1A1AA]">
           <ArrowLeft size={16} />
           <div className="text-white text-[12px] font-normal">Back to movies</div>
         </Link>
@@ -71,16 +71,16 @@ export const FeaturedMovie = ({ movie }: Props) => {
             {trailer && (
               <Dialog>
                 <DialogTrigger>
-                  <div className="w-[128px] h-[32px] bg-[#FFFFFF0D] rounded-[10px] border border-[#FFFFFF33] text-white flex items-center justify-between px-[10px]">
+                  <div className="w-[128px] h-[32px] bg-[#FFFFFF0D] dark:bg-[#27272A] rounded-[10px] border border-[#FFFFFF33] dark:border-[#3F3F46] text-white flex items-center justify-between px-[10px]">
                     <Calendar size={16} />
                     <div className="text-[14px] text-white font-medium">Watch trailer</div>
                   </div>
                 </DialogTrigger>
 
-                <DialogContent className="w-[calc(100%-2rem)] sm:!max-w-[900px] p-4 sm:p-6">
+                <DialogContent className="w-[calc(100%-2rem)] sm:!max-w-[900px] p-4 sm:p-6 dark:bg-[#181818] dark:border-[#3F3F46]">
                   <DialogHeader>
-                    <DialogTitle>{movie.title} · Official trailer</DialogTitle>
-                    <DialogDescription>Watch the official movie trailer.</DialogDescription>
+                    <DialogTitle className="dark:text-[#FAFAFA]">{movie.title} · Official trailer</DialogTitle>
+                    <DialogDescription className="dark:text-[#A1A1AA]">Watch the official movie trailer.</DialogDescription>
                   </DialogHeader>
 
                   <div className="w-full aspect-video">

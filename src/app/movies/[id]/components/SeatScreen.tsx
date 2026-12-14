@@ -8,8 +8,8 @@ type BookingProps = {
 
 export const SeatScreen = ({ movie, selectedSeats, setSelectedSeats }: BookingProps) => {
   return (
-    <div className="w-full min-w-0 min-h-[400px] flex flex-col justify-between rounded-[18px] border border-[#E5E5E5]">
-      <div className="w-full min-h-[400px] sm:min-h-[507px] flex justify-center items-center py-6 sm:py-8">
+    <div className="w-full min-w-0 min-h-[400px] flex flex-col justify-between rounded-[18px] border border-[#E5E5E5] dark:border-[#3F3F46] dark:bg-[#181818]">
+      <div className="w-full min-h-[400px] sm:min-h-[507px] flex justify-center items-center py-6 sm:py-8 overflow-hidden">
         <div className="w-full min-w-0 flex flex-col gap-8 sm:gap-10 items-center">
           <div className="w-[min(451px,90%)] h-[45.5px] flex flex-col justify-between shrink-0">
             <div className="w-full h-[16px]">
@@ -22,7 +22,7 @@ export const SeatScreen = ({ movie, selectedSeats, setSelectedSeats }: BookingPr
               </svg>
             </div>
 
-            <div className="w-full h-[12px] text-[9px] font-normal text-[#737373] tracking-[4.5px] flex justify-center">SCREEN THIS WAY</div>
+            <div className="w-full h-[12px] text-[9px] font-normal text-[#737373] dark:text-[#A1A1AA] tracking-[4.5px] flex justify-center">SCREEN THIS WAY</div>
           </div>
 
           <div className="w-full flex justify-center">
