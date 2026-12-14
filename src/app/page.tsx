@@ -1,5 +1,5 @@
 import { Main } from "@/src/app/components/homepage/Main";
-import Header from "@/src/app/components/homepage/Header";
+import { Header } from "@/src/app/movies/[id]/components/Header";
 import { getNowPlayingMovies, getMovieById } from "./libs/tmdb";
 import { Footer } from "./components/homepage/Footer";
 

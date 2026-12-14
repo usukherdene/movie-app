@@ -37,7 +37,7 @@ export const CardFeed = ({ movies, search }: Props) => {
           <Badge
             onClick={handleFilter("All halls")}
             variant="outline"
-            className={`h-11 sm:h-[28px] px-4 sm:px-5 rounded-full text-base sm:text-[14px] cursor-pointer ${
+            className={`h-11 sm:h-[28px] px-2 sm:px-5 rounded-full text-base sm:text-[14px] cursor-pointer ${
               hall === "All halls" ? "bg-[#171717] border-[#000000] text-[#FAFAFA] dark:bg-[#E5E5E5] dark:text-[#171717]" : "border-[#D6D3D1] dark:border-[#525252]"
             }`}
           >
@@ -52,7 +52,7 @@ export const CardFeed = ({ movies, search }: Props) => {
                 key={item}
                 onClick={handleFilter(item)}
                 variant="outline"
-                className={`h-[28px] px-4 sm:px-5 rounded-full text-base sm:text-[14px] cursor-pointer ${
+                className={`h-[28px] px-2 sm:px-5 rounded-full text-base sm:text-[14px] cursor-pointer ${
                   isSelected ? "bg-[#171717] border-[#000000] text-[#FAFAFA] dark:bg-[#E5E5E5] dark:text-[#171717]" : "border-[#D6D3D1] dark:border-[#525252]"
                 }`}
               >
@@ -64,7 +64,7 @@ export const CardFeed = ({ movies, search }: Props) => {
       </div>
 
       {/* Movie grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6 lg:gap-6 mt-10 sm:mt-14">
+      <div className="max-w-[1216px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-5 sm:gap-6 lg:gap-6 mt-10 sm:mt-14">
         {filteredMovies.map((movie) => (
           <Card movie={movie} key={movie.id} />
         ))}

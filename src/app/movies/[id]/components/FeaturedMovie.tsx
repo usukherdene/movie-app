@@ -42,7 +42,7 @@ export const FeaturedMovie = ({ movie }: Props) => {
           {/* Movie information */}
           <div className="max-w-[872px] w-full min-w-0 flex flex-col gap-3 sm:gap-4">
             <Badge variant="outline" className="px-3 cursor-pointer bg-[#00000099] border border-[#FFFFFF33] text-[10px] text-white font-semibold h-[20px] w-fit">
-              HALL A
+              HALL {movie.hall}
             </Badge>
 
             <div className="text-white text-[30px] sm:text-[40px] lg:text-[60px] font-black leading-tight break-words">{movie.title}</div>
