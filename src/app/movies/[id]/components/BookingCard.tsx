@@ -1,3 +1,4 @@
+
 import { Armchair } from "lucide-react";
 import { format } from "date-fns";
 import { HALLS } from "@/src/app/components/constants/halls";
@@ -8,14 +9,24 @@ type TimeProps = {
   movie: MovieDetails;
   selectedDate: Date;
   selectedSeats: string[];
+  onBookingSuccess?: () => void | Promise<void>;
 };
 
-export const BookingCard = ({ selected, movie, selectedDate, selectedSeats }: TimeProps) => {
-  const hall = movie.hall ? HALLS[movie.hall as keyof typeof HALLS] : undefined;
+export const BookingCard = ({
+  selected,
+  movie,
+  selectedDate,
+  selectedSeats,
+  onBookingSuccess,
+}: TimeProps) => {
+  const hall = movie.hall
+    ? HALLS[movie.hall as keyof typeof HALLS]
+    : undefined;
 
   const totalPrice = selectedSeats.reduce((total, seat) => {
     const row = seat.match(/^[A-Z]+/)?.[0];
     const isVIP = hall?.vipRows.includes(row ?? "");
+
     return total + (isVIP ? 40000 : 20000);
   }, 0);
 
@@ -26,7 +37,10 @@ export const BookingCard = ({ selected, movie, selectedDate, selectedSeats }: Ti
           <div className="text-[#FB2C36] w-[20px] h-[20px] shrink-0 flex items-center justify-center">
             <Armchair size={18} />
           </div>
-          <div className="text-[14px] text-[#0A0A0A] dark:text-[#FAFAFA] font-semibold">Your selection</div>
+
+          <div className="text-[14px] text-[#0A0A0A] dark:text-[#FAFAFA] font-semibold">
+            Your selection
+          </div>
         </div>
 
         <div className="w-full text-[14px] text-[#737373] dark:text-[#A1A1AA] font-normal">
@@ -56,13 +70,26 @@ export const BookingCard = ({ selected, movie, selectedDate, selectedSeats }: Ti
         </div>
 
         <div className="min-h-[49px] w-full border-t border-t-[#E5E5E5] dark:border-t-[#3F3F46] flex justify-between items-end gap-2">
-          <p className="text-[14px] text-[#737373] dark:text-[#A1A1AA] font-normal mb-[6px] shrink-0">{selectedSeats.length} seats</p>
-          <p className="text-lg sm:text-[24px] text-[#0A0A0A] dark:text-[#FAFAFA] font-bold whitespace-nowrap">₮ {totalPrice.toLocaleString("en-US")}</p>
+          <p className="text-[14px] text-[#737373] dark:text-[#A1A1AA] font-normal mb-[6px] shrink-0">
+            {selectedSeats.length} seats
+          </p>
+
+          <p className="text-lg sm:text-[24px] text-[#0A0A0A] dark:text-[#FAFAFA] font-bold whitespace-nowrap">
+            ₮ {totalPrice.toLocaleString("en-US")}
+          </p>
         </div>
 
-        <DialogSection movie={movie} selectedSeats={selectedSeats} selectedDate={selectedDate} totalPrice={totalPrice} />
+        <DialogSection
+          movie={movie}
+          selectedSeats={selectedSeats}
+          selectedDate={selectedDate}
+          totalPrice={totalPrice}
+          onBookingSuccess={onBookingSuccess}
+        />
 
-        <div className="text-[10px] text-[#737373] dark:text-[#A1A1AA] font-normal w-full">Seats are reserved when you confirm your booking.</div>
+        <div className="text-[10px] text-[#737373] dark:text-[#A1A1AA] font-normal w-full">
+          Seats are reserved when you confirm your booking.
+        </div>
       </div>
     </div>
   );

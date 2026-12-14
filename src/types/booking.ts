@@ -13,3 +13,11 @@ export type Booking = {
   status: "valid" | "used";
   createdAt: string;
 };
+
+export type ReservedSeats = {
+  movieId: string;
+  date: string;
+  time: string;
+  hall: string;
+  seats: string[];
+};

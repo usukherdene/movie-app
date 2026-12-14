@@ -1,5 +1,20 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+"use client";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ShieldCheck } from "lucide-react";
@@ -7,15 +22,25 @@ import { format } from "date-fns";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { bookingSchema, BookingValues } from "@/src/lib/schema";
+import { useState } from "react";
 
 type DialogSectionProps = {
   movie: MovieDetails;
   selectedSeats: string[];
   selectedDate: Date;
   totalPrice: number;
+  onBookingSuccess?: () => void | Promise<void>;
 };
 
-export const DialogSection = ({ movie, selectedSeats, selectedDate, totalPrice }: DialogSectionProps) => {
+export const DialogSection = ({
+  movie,
+  selectedSeats,
+  selectedDate,
+  totalPrice,
+  onBookingSuccess,
+}: DialogSectionProps) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const form = useForm<BookingValues>({
     resolver: zodResolver(bookingSchema),
     defaultValues: {
@@ -24,8 +49,70 @@ export const DialogSection = ({ movie, selectedSeats, selectedDate, totalPrice }
     },
   });
 
-  const onSubmit = (data: BookingValues) => {
-    console.log(data);
+  const onSubmit = async (data: BookingValues) => {
+    try {
+      setIsSubmitting(true);
+      form.clearErrors("root");
+
+      const response = await fetch("/api/seats", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          movieId: String(movie.id),
+          date: format(selectedDate, "yyyy-MM-dd"),
+          time: movie.time,
+          hall: movie.hall,
+          seats: selectedSeats,
+        }),
+      });
+
+      // Response-ийг зөвхөн нэг удаа уншина
+      const result = await response.json();
+
+      // Өмнө нь өөр хэрэглэгч захиалсан суудал байвал
+      if (response.status === 409) {
+        await onBookingSuccess?.();
+
+        form.setError("root", {
+          message: `Already reserved: ${(
+            result.reservedSeats ?? []
+          ).join(", ")}`,
+        });
+
+        return;
+      }
+
+      // Серверээс алдаа ирсэн бол
+      if (!response.ok) {
+        throw new Error(
+          result.details || result.error || "Failed to save seats"
+        );
+      }
+
+      console.log("Booking successful:", {
+        ...data,
+        seats: selectedSeats,
+        totalPrice,
+      });
+
+      // Захиалга амжилттай бол суудлын мэдээллийг дахин татна
+      await onBookingSuccess?.();
+
+      form.reset();
+    } catch (error) {
+      console.error("Booking error:", error);
+
+      form.setError("root", {
+        message:
+          error instanceof Error
+            ? error.message
+            : "Something went wrong",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -40,14 +127,21 @@ export const DialogSection = ({ movie, selectedSeats, selectedDate, totalPrice }
 
       <DialogContent className="w-[calc(100%-32px)] sm:!w-[512px] !max-w-[512px] max-h-[90dvh] overflow-y-auto flex flex-col gap-4 p-4 sm:p-6 dark:bg-[#181818] dark:border-[#3F3F46]">
         <DialogHeader className="gap-2">
-          <DialogTitle className="text-[#0A0A0A] dark:text-[#FAFAFA] text-xl sm:text-[24px] font-medium">You’re almost there.</DialogTitle>
+          <DialogTitle className="text-[#0A0A0A] dark:text-[#FAFAFA] text-xl sm:text-[24px] font-medium">
+            You’re almost there.
+          </DialogTitle>
 
-          <div className="text-[13px] sm:text-[14px] text-[#737373] dark:text-[#A1A1AA] font-normal">Add your details to reserve these seats. No payment is collected in this step.</div>
+          <div className="text-[13px] sm:text-[14px] text-[#737373] dark:text-[#A1A1AA] font-normal">
+            Add your details to reserve these seats. No payment is collected in
+            this step.
+          </div>
         </DialogHeader>
 
         <Card className="w-full min-w-0 dark:bg-[#181818] dark:border-[#3F3F46]">
           <CardHeader className="p-4 sm:p-6">
-            <CardTitle className="text-base sm:text-lg break-words dark:text-[#FAFAFA]">{movie.title}</CardTitle>
+            <CardTitle className="text-base sm:text-lg break-words dark:text-[#FAFAFA]">
+              {movie.title}
+            </CardTitle>
 
             <CardDescription className="flex flex-wrap gap-x-1 gap-y-1 text-[12px] text-[#737373] dark:text-[#A1A1AA] font-normal">
               <p>{format(selectedDate, "EEE, MMM d, yyyy")}</p>
@@ -59,14 +153,21 @@ export const DialogSection = ({ movie, selectedSeats, selectedDate, totalPrice }
           </CardHeader>
 
           <CardContent className="border-t border-t-[#E5E5E5] dark:border-t-[#3F3F46] flex justify-between items-center gap-2 pt-3 px-4 pb-4 sm:px-6 sm:pb-6">
-            <p className="text-[14px] text-[#0A0A0A] dark:text-[#FAFAFA] font-normal">{selectedSeats.length} tickets</p>
+            <p className="text-[14px] text-[#0A0A0A] dark:text-[#FAFAFA] font-normal">
+              {selectedSeats.length} tickets
+            </p>
 
-            <p className="text-[14px] text-[#0A0A0A] dark:text-[#FAFAFA] font-bold whitespace-nowrap">₮ {totalPrice.toLocaleString("en-US")}</p>
+            <p className="text-[14px] text-[#0A0A0A] dark:text-[#FAFAFA] font-bold whitespace-nowrap">
+              ₮ {totalPrice.toLocaleString("en-US")}
+            </p>
           </CardContent>
         </Card>
 
         <div className="w-full min-w-0 flex flex-col gap-4">
-          <form onSubmit={form.handleSubmit(onSubmit)} className="w-full flex flex-col gap-4">
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="w-full flex flex-col gap-4"
+          >
             <div className="flex flex-col gap-2">
               <div className="flex gap-1 text-[14px] text-[#0A0A0A] dark:text-[#FAFAFA] font-medium">
                 Full name <span>*</span>
@@ -78,7 +179,11 @@ export const DialogSection = ({ movie, selectedSeats, selectedDate, totalPrice }
                 {...form.register("fullName")}
               />
 
-              {form.formState.errors.fullName && <p className="text-[12px] text-red-500">{form.formState.errors.fullName.message}</p>}
+              {form.formState.errors.fullName && (
+                <p className="text-[12px] text-red-500">
+                  {form.formState.errors.fullName.message}
+                </p>
+              )}
             </div>
 
             <div className="flex flex-col gap-2">
@@ -86,20 +191,45 @@ export const DialogSection = ({ movie, selectedSeats, selectedDate, totalPrice }
                 Phone number <span>*</span>
               </div>
 
-              <Input className="h-[44px] w-full dark:bg-[#27272A] dark:border-[#3F3F46] dark:text-[#FAFAFA] dark:placeholder:text-[#A1A1AA]" placeholder="99112233" {...form.register("phone")} />
+              <Input
+                className="h-[44px] w-full dark:bg-[#27272A] dark:border-[#3F3F46] dark:text-[#FAFAFA] dark:placeholder:text-[#A1A1AA]"
+                placeholder="99112233"
+                {...form.register("phone")}
+              />
 
-              {form.formState.errors.phone && <p className="text-[12px] text-red-500">{form.formState.errors.phone.message}</p>}
+              {form.formState.errors.phone && (
+                <p className="text-[12px] text-red-500">
+                  {form.formState.errors.phone.message}
+                </p>
+              )}
 
-              <div className="text-[12px] text-[#737373] dark:text-[#A1A1AA] font-normal">Enter your 8-digit phone number.</div>
+              <div className="text-[12px] text-[#737373] dark:text-[#A1A1AA] font-normal">
+                Enter your 8-digit phone number.
+              </div>
             </div>
 
-            <Button type="submit" variant="default" className="h-[48px] w-full dark:bg-[#F5F5F5] dark:text-[#171717] dark:hover:bg-[#E4E4E7]">
+            {form.formState.errors.root && (
+              <p className="text-[12px] text-red-500">
+                {form.formState.errors.root.message}
+              </p>
+            )}
+
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              variant="default"
+              className="h-[48px] w-full dark:bg-[#F5F5F5] dark:text-[#171717] dark:hover:bg-[#E4E4E7]"
+            >
               <ShieldCheck size={16} />
-              Confirm booking · ₮ {totalPrice.toLocaleString("en-US")}
+              {isSubmitting
+                ? "Reserving..."
+                : `Confirm booking · ₮ ${totalPrice.toLocaleString("en-US")}`}
             </Button>
           </form>
 
-          <div className="text-[12px] sm:text-[13px] text-[#737373] dark:text-[#A1A1AA] font-normal w-full text-center">Keep your ticket link private. Your QR code is your entry pass.</div>
+          <div className="text-[12px] sm:text-[13px] text-[#737373] dark:text-[#A1A1AA] font-normal w-full text-center">
+            Keep your ticket link private. Your QR code is your entry pass.
+          </div>
         </div>
       </DialogContent>
     </Dialog>
