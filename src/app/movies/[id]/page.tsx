@@ -3,8 +3,6 @@ import { FeaturedMovie } from "./components/FeaturedMovie";
 import { getMovieById } from "@/src/app/libs/tmdb";
 import { Booking } from "./components/Booking";
 
-export const instant = false;
-
 export default async function MovieDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const movie = await getMovieById(id);
