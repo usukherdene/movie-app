@@ -1,51 +1,97 @@
-import { Star, Sofa, ArrowRight, Calendar } from "lucide-react";
-import { GENRES } from "../constants/genres";
+import { ArrowLeft, Star, Clock, Calendar } from "lucide-react";
+import { Badge } from "@/src/components/ui/badge";
+import { GENRES } from "@/src/app/components/constants/genres";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import Link from "next/link";
 
-export const FeaturedMovie = ({ movies }: { movies: Movie[] }) => {
+type Props = {
+  movie: MovieDetails;
+};
 
-  const movieGenres = movies[0].genre_ids.map((genre) => GENRES[genre]).join(" · ");
+export const FeaturedMovie = ({ movie }: Props) => {
+  const movieGenres = movie.genres.map((genre) => GENRES[genre.id]).join(" · ");
+
+  const starring = movie.credits.cast
+    .slice(0, 5)
+    .map((cast) => cast.name)
+    .join(" · ");
+
+  const trailer = movie.videos.results.find((video) => video.site === "YouTube" && video.type === "Trailer");
 
   return (
-    <div className="mx-auto relative overflow-hidden flex w-full max-w-[80rem] h-[506px]
-        sm:mt-0 md:mt-0 lg:mt-6 xl:mt-6
-        sm:rounded-[0px] md:rounded-[22px] lg:rounded-[22px] xl:rounded-[22px]">
-      <div className="after:absolute after:inset-0
-        after:bg-[linear-gradient(90deg,#0A0A0A_0%,rgba(23,23,23,0.7)_50%,rgba(23,23,23,0)_100%),linear-gradient(180deg,rgba(10,10,10,0)_0%,rgba(10,10,10,0)_50%,rgba(10,10,10,0.95)_100%)]">
-        <img
-          src={`https://image.tmdb.org/t/p/original/${movies[0].backdrop_path}`}
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover"/>
+    <div className="relative mx-auto w-full min-h-[600px] sm:min-h-[560px] lg:min-h-[521px]">
+      <div className="absolute inset-0 z-10">
+        <img src={`https://image.tmdb.org/t/p/original/${movie.backdrop_path}`} alt="" className="absolute inset-0 w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,9,11,0.3)_0%,rgba(9,9,11,0.85)_55%,#09090B_100%)]" />
       </div>
-      <div className="w-[708px] h-full absolute top-0 pl-16 pt-15 flex flex-col justify-end">
-        <div className="flex items-center gap-2">
-          <div className="w-[32px] h-[2px] bg-[#9F0712]"></div>
-          <div className="font-semibold text-[12px] tracking-[1.2px] text-[#F5F5F4] leading-4">FEATURED SCREENING</div>
-        </div>
-        <div className="font-black text-[72px] text-white tracking-[-3.6px] leading-18 mt-6">{movies[0].title}</div>
-        <div className="w-full mt-5 flex gap-3 items-center">
-          <div className="w-[12px] h-[12px] flex items-center justify-center">
-            <Star size={11} className="text-[#E7E5E4]"/>
+
+      <div className="absolute inset-0 mx-auto w-full max-w-[80rem] z-20 px-4 sm:px-6 md:px-8 py-8 sm:py-9 lg:py-10 flex flex-col gap-6 sm:gap-8">
+        <Link href="/" className="w-fit h-[16px] flex items-center gap-2 text-[#9F9FA9]">
+          <ArrowLeft size={16} />
+          <div className="text-white text-[12px] font-normal">Back to movies</div>
+        </Link>
+
+        <div className="w-full flex flex-col sm:flex-row items-start sm:items-start lg:items-end gap-5 sm:gap-6 lg:gap-10">
+          <div className="hidden sm:block w-[140px] h-[210px] md:w-[160px] md:h-[240px] lg:w-[176px] lg:h-[264px] shrink-0 rounded-[14px] overflow-hidden">
+            <img src={`https://image.tmdb.org/t/p/w500/${movie.poster_path}`} alt="" className="w-full h-full object-cover" />
           </div>
-          <div className="text-white">{movies[0].vote_average.toFixed(1)}</div>
-          <div className="text-[#52525C] text-[14px] font-normal">|</div>
-          <div className="text-[#D4D4D8] text-[14px] font-normal">{movieGenres}</div>
-        </div>
-        <div className="text-[#D4D4D8] text-[14px] font-normal leading-[18px] w-[50%] mt-5">{movies[0].overview}</div>
-        <div className="w-full h-[48px] flex gap-3 items-center mt-8 mb-16">
-          <Link href={`/movies/${movies[0].id}`}>
-          <div className="w-[174px] h-12 rounded-[10px] border border-black bg-[#82181A] flex items-center justify-center gap-1.5 transition-transform duration-1000 hover:bg-[#71050C] cursor-pointer">
-            <Sofa size={16} className="text-white"/>
-            <div className="text-white">Get tickets</div>
-            <ArrowRight size={16} className="text-white"/>
-          </div>
-          </Link>
-          <div className="w-[136px] h-[48px] rounded-[10px] border border-[#FFFFFF33] bg-[#FFFFFF0D] flex items-center justify-center gap-1.5 hover:bg-[#FFFFFF1A] cursor-pointer">
-            <Calendar size={16} className="text-white"/>
-            <div className="text-white text-[14px] font-medium">Browse lineup</div>
+
+          <div className="max-w-[872px] w-full min-w-0 flex flex-col gap-3 sm:gap-4 lg:gap-5">
+            <Badge variant="outline" className="px-3 cursor-pointer bg-[#00000099] border border-[#FFFFFF33] text-[10px] text-white font-semibold h-[20px] w-fit">
+              HALL A
+            </Badge>
+
+            <div className="text-white text-3xl sm:text-3xl md:text-5xl lg:text-[60px] font-black leading-tight break-words">{movie.title}</div>
+
+            <div className="w-full flex flex-wrap items-center gap-2 sm:gap-3">
+              <Star size={12} className="text-[#E7E5E4] shrink-0" />
+              <div className="text-[#E7E5E4] text-[12px]">{movie.vote_average.toFixed(1)}</div>
+
+              <div className="text-[12px] text-[#52525C]">|</div>
+
+              <Clock size={12} className="text-[#D4D4D8] shrink-0" />
+              <div className="text-[#D4D4D8] text-[12px]">{movie.runtime} min</div>
+
+              <div className="text-[12px] text-[#52525C]">|</div>
+
+              <div className="text-[#D4D4D8] text-[12px]">{movieGenres}</div>
+            </div>
+
+            <div className="text-[13px] sm:text-[14px] leading-[20px] text-[#D4D4D8] font-normal">{movie.overview}</div>
+
+            <div className="w-full flex flex-wrap gap-1">
+              <div className="text-[12px] text-[#E4E4E7] font-semibold">Starring</div>
+              <div className="text-[12px] text-[#9F9FA9] font-normal">{starring}</div>
+            </div>
+
+            {trailer && (
+              <Dialog>
+                <DialogTrigger>
+                  <div className="w-[128px] h-[32px] bg-[#FFFFFF0D] rounded-[10px] border border-[#FFFFFF33] text-white flex items-center justify-between px-[10px]">
+                    <Calendar size={16} />
+                    <div className="text-[14px] text-white font-medium">Watch trailer</div>
+                  </div>
+                </DialogTrigger>
+
+                <DialogContent className="w-[calc(100%-2rem)] sm:!max-w-[900px] h-auto">
+                  <DialogHeader>
+                    <DialogTitle>{movie.title} · Official trailer</DialogTitle>
+                    <DialogDescription>
+                      <iframe
+                        className="aspect-video w-full rounded-lg"
+                        src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(trailer.key)}`}
+                        title={`${movie.title} trailer`}
+                        allow="autoplay; encrypted-media; picture-in-picture"
+                        allowFullScreen
+                      />
+                    </DialogDescription>
+                  </DialogHeader>
+                </DialogContent>
+              </Dialog>
+            )}
           </div>
         </div>
       </div>
     </div>
-  )
-}
+  );
+};

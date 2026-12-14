@@ -1,6 +1,6 @@
 "use client";
 
-import { HALLS, hallIds, SHOWTIMES } from "@/src/app/components/constants/halls";
+import { HALLS } from "@/src/app/components/constants/halls";
 import { useState } from "react";
 import { addDays, format, isSameDay, isToday, isTomorrow } from "date-fns";
 import { SeatScreen } from "./SeatScreen";
@@ -15,12 +15,11 @@ export const Booking = ({ movie }: BookingProps) => {
   const dates = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i));
 
   const [selectedDate, setSelectedDate] = useState(new Date());
-
   const [selected, setSelected] = useState(false);
-
   const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
 
   const hall = movie.hall ? HALLS[movie.hall as keyof typeof HALLS] : undefined;
+
   const totalSeats = hall ? hall.rows * hall.columns - hall.removed.length : 0;
 
   const isStarted = (() => {
@@ -30,87 +29,124 @@ export const Booking = ({ movie }: BookingProps) => {
     const [hours, minutes] = movie.time.split(":").map(Number);
 
     showtime.setHours(hours, minutes, 0, 0);
-
     showtime.setHours(showtime.getHours() - 1);
+
     return new Date() >= showtime;
   })();
 
   return (
-    <div className="w-[1280px] h-[971px] mx-auto px-8 py-12">
-      <div className="w-full h-full">
-        <div className="w-full h-[32px] mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-[32px] h-[32px] bg-[#1717171A] rounded-full text-[#171717] text-[12px] font-semibold flex items-center justify-center">01</div>
-            <div className="text-[20px] text-[#0A0A0A] font-semibold">Pick your moment</div>
+    <div className="w-full max-w-[1280px] min-h-screen mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+      <div className="w-full min-w-0">
+        {/* Step 01 */}
+        <div className="w-full min-h-[32px] mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-8 h-8 shrink-0 bg-[#1717171A] rounded-full text-[#171717] text-[12px] font-semibold flex items-center justify-center">01</div>
+
+            <div className="text-base sm:text-[20px] text-[#0A0A0A] font-semibold">Pick your moment</div>
           </div>
-          <div className="text-[12px] text-[#737373] font-normal">Asia/Ulaanbaatar</div>
+
+          <div className="text-[12px] text-[#737373] font-normal shrink-0">Asia/Ulaanbaatar</div>
         </div>
-        <div className="w-full h-[140px] mb-12">
-          <div className="flex flex-col gap-5">
-            <div className="flex gap-2">
-              {dates.map((date, index) => (
-                <button
-                  key={index}
-                  onClick={() => (setSelectedDate(date), setSelected(false))}
-                  className={`w-[96px] h-[64px] border border-[#D6D3D1] rounded-[14px] flex flex-col hover:brightness-90 transition duration-300 ${isSameDay(date, selectedDate) ? "bg-[#171717] text-[#FAFAFA] border border-black" : "bg-white"}`}
-                >
-                  <div className={`text-[#0A0A0A] text-[10px] font-medium mt-3 ${isSameDay(date, selectedDate) ? "text-[#FAFAFA]" : ""}`}>
-                    {isToday(date) ? "Today" : isTomorrow(date) ? "Tomorrow" : format(date, "EEE")}
-                  </div>
-                  <div className="text-[14px] font-medium">{format(date, "MMM d")}</div>
-                </button>
-              ))}
-            </div>
-            <div
-              onClick={() => {
-                if (!isStarted) setSelected(!selected);
-              }}
-              className={`w-[73px] h-[48px] border rounded-[10px] flex items-center justify-center ${isStarted ? "bg-[#F5F5F5] text-[#A3A3A3] border-[#D6D3D1] cursor-not-allowed" : selected ? "bg-[#1717171A] text-black border-black" : "bg-white text-black border-[#D6D3D1] cursor-pointer"}`}
-            >
-              {isStarted ? "Started" : (movie.time ?? "No screening")}
+
+        {/* Date selection */}
+        <div className="w-full mb-10 sm:mb-12 flex flex-col sm:flex-row gap-4 sm:gap-3">
+          {/* Dates */}
+          <div className="w-full min-w-0 flex-1 order-1 sm:order-2">
+            <div className="w-full flex gap-2 overflow-x-auto pb-2">
+              {dates.map((date, index) => {
+                const active = isSameDay(date, selectedDate);
+
+                return (
+                  <button
+                    key={index}
+                    onClick={() => {
+                      setSelectedDate(date);
+                      setSelected(false);
+                      setSelectedSeats([]);
+                    }}
+                    className={`w-[96px] h-[64px] shrink-0 border rounded-[14px] flex flex-col items-center justify-center transition duration-300 hover:brightness-90 ${
+                      active ? "bg-[#171717] text-[#FAFAFA] border-black" : "bg-white text-[#0A0A0A] border-[#D6D3D1]"
+                    }`}
+                  >
+                    <div className="text-[10px] font-medium">{isToday(date) ? "Today" : isTomorrow(date) ? "Tomorrow" : format(date, "EEE")}</div>
+
+                    <div className="text-[14px] font-medium">{format(date, "MMM d")}</div>
+                  </button>
+                );
+              })}
             </div>
           </div>
+
+          {/* Showtime */}
+          <button
+            disabled={isStarted || !movie.time}
+            onClick={() => setSelected(!selected)}
+            className={`w-full sm:w-[73px] h-[48px] sm:h-[64px] sm:shrink-0 order-2 sm:order-1 border rounded-[10px] flex items-center justify-center transition ${
+              isStarted ? "bg-[#F5F5F5] text-[#A3A3A3] border-[#D6D3D1] cursor-not-allowed" : selected ? "bg-[#1717171A] text-black border-black" : "bg-white text-black border-[#D6D3D1]"
+            }`}
+          >
+            {isStarted ? "Started" : (movie.time ?? "No screening")}
+          </button>
         </div>
-        <div className="w-full h-[631px] flex gap-8">
-          <div className="w-full h-full flex flex-col gap-6">
-            <div className="w-full h-[32px] flex justify-between items-center">
-              <div className="flex gap-3 items-center">
-                <div className="w-[32px] h-[32px] rounded-full bg-[#1717171A] flex items-center justify-center text-[12px] font-semibold text-[#171717]">02</div>
-                <div className="text-[#0A0A0A] text-[20px] font-semibold">Find your favorite seat</div>
+
+        {/* Step 02 + Booking */}
+        <div className="w-full min-w-0 flex flex-col lg:flex-row gap-8">
+          {/* Seat selection */}
+          <div className="w-full min-w-0 flex flex-col gap-6">
+            <div className="w-full min-h-[32px] flex flex-wrap justify-between items-center gap-3">
+              <div className="flex gap-3 items-center min-w-0">
+                <div className="w-8 h-8 shrink-0 rounded-full bg-[#1717171A] flex items-center justify-center text-[12px] font-semibold text-[#171717]">02</div>
+
+                <div className="text-[#0A0A0A] text-base sm:text-[20px] font-semibold">Find your favorite seat</div>
               </div>
-              <div className="text-[12px] font-normal text-[#737373]">Hall {movie.hall}</div>
+
+              <div className="text-[12px] font-normal text-[#737373] shrink-0">Hall {movie.hall}</div>
             </div>
+
             {selected ? (
-              <div>
-                <SeatScreen movie={movie} selectedSeats={selectedSeats} setSelectedSeats={setSelectedSeats} />
-                <div className="w-full h-[16.5px] flex gap-5 justify-center">
-                  <div className="h-full flex items-center gap-2">
-                    <div className="w-[12px] h-[12px] rounded-[4px] bg-[#71717B4D]"></div>
-                    <div className="text-[11px] font-normal text-[#737373]">Available</div>
-                  </div>
-                  <div className="h-full flex items-center gap-2">
-                    <div className="w-[12px] h-[12px] rounded-[4px] bg-[#171717]"></div>
-                    <div className="text-[11px] font-normal text-[#737373]">Selected</div>
-                  </div>
-                  <div className="h-full flex items-center gap-2">
-                    <div className="w-[12px] h-[12px] rounded-[4px] bg-[#27272A]"></div>
-                    <div className="text-[11px] font-normal text-[#737373]">Taken</div>
-                  </div>
-                  <div className="h-full flex items-center gap-2">
-                    <div className="w-[12px] h-[12px] rounded-[4px] bg-[#FE9A0033] border border-[#E17100]"></div>
-                    <div className="text-[11px] font-normal text-[#737373]">VIP · ₮ 40,000</div>
+              <div className="w-full min-w-0">
+                <div className="w-full overflow-x-auto">
+                  <div className="min-w-[760px]">
+                    <SeatScreen movie={movie} selectedSeats={selectedSeats} setSelectedSeats={setSelectedSeats} />
                   </div>
                 </div>
-                <div className="w-full h-[15px] text-[#737373] text-[10px] font-normal flex justify-center">
-                  {" "}
-                  {totalSeats}seats · Standard ₮ 20,000 · Select up to 8 · Use arrow keys to move between seats
+
+                {/* Seat legend */}
+                <div className="w-full min-h-[16.5px] flex flex-wrap gap-x-5 gap-y-2 justify-center mt-4">
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-[4px] bg-[#71717B4D]" />
+                    <div className="text-[11px] text-[#737373]">Available</div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-[4px] bg-[#171717]" />
+                    <div className="text-[11px] text-[#737373]">Selected</div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-[4px] bg-[#27272A]" />
+                    <div className="text-[11px] text-[#737373]">Taken</div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-[4px] bg-[#FE9A0033] border border-[#E17100]" />
+                    <div className="text-[11px] text-[#737373]">VIP · ₮ 40,000</div>
+                  </div>
+                </div>
+
+                <div className="w-full mt-3 text-[#737373] text-[10px] flex flex-wrap justify-center text-center">
+                  {totalSeats} seats · Standard ₮ 20,000 · Select up to 8 · Use arrow keys to move between seats
                 </div>
               </div>
             ) : (
               <ChooseSeat />
             )}
           </div>
-          <BookingCard selected={selected} selectedDate={selectedDate} movie={movie} selectedSeats={selectedSeats} />
+
+          {/* Booking card */}
+          <div className="w-full min-w-0 lg:w-[340px] lg:shrink-0">
+            <BookingCard selected={selected} selectedDate={selectedDate} movie={movie} selectedSeats={selectedSeats} />
+          </div>
         </div>
       </div>
     </div>

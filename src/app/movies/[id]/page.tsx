@@ -5,17 +5,15 @@ import { Booking } from "./components/Booking";
 
 export const instant = false;
 
-export default async function MovieDetail({params}: {params: Promise<{ id: string }>;}) {
-
+export default async function MovieDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-
   const movie = await getMovieById(id);
 
   return (
-    <div>
+    <main className="w-full min-h-screen overflow-x-clip">
       <Header />
-      <FeaturedMovie movie={movie}/>
-      <Booking movie={movie}/>
-    </div>
+      <FeaturedMovie movie={movie} />
+      <Booking movie={movie} />
+    </main>
   );
 }
