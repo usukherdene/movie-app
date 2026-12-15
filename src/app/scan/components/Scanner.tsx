@@ -4,27 +4,29 @@ import { Camera, ScanLine } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-type DetectedCode = {
-  rawValue: string;
+type ScannerControls = {
+  stop: () => void;
 };
 
-type Detector = {
-  detect: (video: HTMLVideoElement) => Promise<DetectedCode[]>;
-};
+const getCheckInPath = (rawValue: string) => {
+  try {
+    const scannedUrl = new URL(rawValue, window.location.origin);
+    const match = scannedUrl.pathname.match(
+      /^\/scan\/check-in\/([a-f0-9-]{36})\/?$/i,
+    );
 
-type DetectorConstructor = new (options?: {
-  formats: string[];
-}) => Detector;
+    if (!match) return null;
 
-type WindowWithDetector = Window & {
-  BarcodeDetector?: DetectorConstructor;
+    return `/scan/check-in/${encodeURIComponent(match[1])}`;
+  } catch {
+    return null;
+  }
 };
 
 export function Scanner() {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const frameRef = useRef<number | null>(null);
+  const controlsRef = useRef<ScannerControls | null>(null);
   const scanningRef = useRef(false);
 
   const [isScanning, setIsScanning] = useState(false);
@@ -33,16 +35,16 @@ export function Scanner() {
   const stopCamera = useCallback(() => {
     scanningRef.current = false;
 
-    if (frameRef.current !== null) {
-      cancelAnimationFrame(frameRef.current);
-      frameRef.current = null;
-    }
+    controlsRef.current?.stop();
+    controlsRef.current = null;
 
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
+    const video = videoRef.current;
+    const stream = video?.srcObject as MediaStream | null;
 
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
+    stream?.getTracks().forEach((track) => track.stop());
+
+    if (video) {
+      video.srcObject = null;
     }
 
     setIsScanning(false);
@@ -51,109 +53,69 @@ export function Scanner() {
   useEffect(() => {
     return () => {
       scanningRef.current = false;
+      controlsRef.current?.stop();
 
-      if (frameRef.current !== null) {
-        cancelAnimationFrame(frameRef.current);
-      }
+      const video = videoRef.current;
+      const stream = video?.srcObject as MediaStream | null;
 
-      streamRef.current?.getTracks().forEach((track) => track.stop());
+      stream?.getTracks().forEach((track) => track.stop());
     };
   }, []);
 
-  const openCheckInPage = (rawValue: string) => {
-    try {
-      const scannedUrl = new URL(rawValue, window.location.origin);
-      const match = scannedUrl.pathname.match(
-        /^\/scan\/check-in\/([a-f0-9-]{36})\/?$/i,
-      );
-
-      if (!match) {
-        setStatus("This QR is not a valid Box Office ticket.");
-        stopCamera();
-        return;
-      }
-
-      stopCamera();
-      router.push(`/scan/check-in/${encodeURIComponent(match[1])}`);
-    } catch {
-      setStatus("Could not read the ticket link.");
-      stopCamera();
-    }
-  };
-
   const enableCamera = async () => {
     setStatus("");
-
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setStatus("Camera access requires HTTPS or localhost.");
-      return;
-    }
+    scanningRef.current = true;
+    setIsScanning(true);
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: { ideal: "environment" } },
-      });
+      const { BrowserQRCodeReader } = await import("@zxing/browser");
+      const video = videoRef.current;
 
-      streamRef.current = stream;
-
-      if (!videoRef.current) {
-        stream.getTracks().forEach((track) => track.stop());
-        streamRef.current = null;
-        setStatus("Camera preview is unavailable.");
-        return;
+      if (!video) {
+        throw new Error("Camera preview is unavailable.");
       }
 
-      videoRef.current.srcObject = stream;
-      await videoRef.current.play();
+      const reader = new BrowserQRCodeReader();
 
-      setIsScanning(true);
-      scanningRef.current = true;
+      const controls = await reader.decodeFromVideoDevice(
+        undefined,
+        video,
+        (result) => {
+          if (!result || !scanningRef.current) return;
 
-      const DetectorClass = (window as WindowWithDetector).BarcodeDetector;
+          const checkInPath = getCheckInPath(result.getText());
 
-      if (!DetectorClass) {
-        setStatus(
-          "Camera is on, but QR scanning is not supported in this browser.",
-        );
-        return;
-      }
-
-      const detector = new DetectorClass({ formats: ["qr_code"] });
-
-      const scanFrame = async () => {
-        if (!scanningRef.current) return;
-
-        const video = videoRef.current;
-
-        if (video && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-          try {
-            const codes = await detector.detect(video);
-
-            if (codes[0]?.rawValue) {
-              openCheckInPage(codes[0].rawValue);
-              return;
-            }
-          } catch {
-            setStatus("Could not read the QR code.");
+          if (!checkInPath) {
+            setStatus("This QR is not a valid Box Office ticket.");
             stopCamera();
             return;
           }
-        }
 
-        if (scanningRef.current) {
-          frameRef.current = requestAnimationFrame(() => {
-            void scanFrame();
-          });
-        }
-      };
+          stopCamera();
+          router.push(checkInPath);
+        },
+      );
 
-      frameRef.current = requestAnimationFrame(() => {
-        void scanFrame();
-      });
-    } catch {
+      if (scanningRef.current) {
+        controlsRef.current = controls;
+      } else {
+        controls.stop();
+      }
+    } catch (cameraError) {
       stopCamera();
-      setStatus("Camera access was denied or unavailable.");
+
+      if (
+        cameraError instanceof Error &&
+        cameraError.name === "NotAllowedError"
+      ) {
+        setStatus("Camera access was denied. Allow camera access and try again.");
+      } else {
+        setStatus(
+          cameraError instanceof Error
+            ? cameraError.message
+            : "Could not start the camera.",
+        );
+      }
     }
   };
 
@@ -210,7 +172,7 @@ export function Scanner() {
             className="mt-4 min-h-10 text-[12px] leading-4 text-[#737373] dark:text-[#A1A1A1]"
           >
             {status ||
-              "Camera access requires HTTPS or localhost. Scan only Box Office tickets. The camera stops after a successful scan."}
+              "Camera access requires HTTPS or localhost. Scan only Box Office tickets."}
           </p>
         )}
       </div>

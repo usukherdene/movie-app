@@ -12,6 +12,7 @@
     "@base-ui/react": "^1.9.0",
     "@hookform/resolvers": "^7.0.16",
     "@vercel/blob": "^2.9.0",
+    "@zxing/browser": "^0.2.1",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "date-fns": "^4.4.0",
