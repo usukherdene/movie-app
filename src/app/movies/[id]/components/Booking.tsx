@@ -1,15 +1,8 @@
-
 "use client";
 
 import { HALLS } from "@/src/app/components/constants/halls";
 import { useEffect, useState } from "react";
-import {
-  addDays,
-  format,
-  isSameDay,
-  isToday,
-  isTomorrow,
-} from "date-fns";
+import { addDays, format, isSameDay, isToday, isTomorrow } from "date-fns";
 import { SeatScreen } from "./SeatScreen";
 import { ChooseSeat } from "./ChooseSeat";
 import { BookingCard } from "./BookingCard";
@@ -19,9 +12,7 @@ type BookingProps = {
 };
 
 export const Booking = ({ movie }: BookingProps) => {
-  const dates = Array.from({ length: 7 }, (_, i) =>
-    addDays(new Date(), i)
-  );
+  const dates = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i));
 
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [selected, setSelected] = useState(false);
@@ -30,13 +21,9 @@ export const Booking = ({ movie }: BookingProps) => {
   const [reservedSeats, setReservedSeats] = useState<string[]>([]);
   const [isLoadingSeats, setIsLoadingSeats] = useState(false);
 
-  const hall = movie.hall
-    ? HALLS[movie.hall as keyof typeof HALLS]
-    : undefined;
+  const hall = movie.hall ? HALLS[movie.hall as keyof typeof HALLS] : undefined;
 
-  const totalSeats = hall
-    ? hall.rows * hall.columns - hall.removed.length
-    : 0;
+  const totalSeats = hall ? hall.rows * hall.columns - hall.removed.length : 0;
 
   const isStarted = (() => {
     if (!movie.time) return false;
@@ -50,7 +37,6 @@ export const Booking = ({ movie }: BookingProps) => {
     return new Date() >= showtime;
   })();
 
-  // Fetch reserved seats from Vercel Blob
   useEffect(() => {
     if (!selected || !movie.time || !movie.hall) {
       setReservedSeats([]);
@@ -70,10 +56,9 @@ export const Booking = ({ movie }: BookingProps) => {
           hall: movie.hall!,
         });
 
-        const response = await fetch(
-          `/api/seats?${params.toString()}`,
-          { cache: "no-store" }
-        );
+        const response = await fetch(`/api/seats?${params.toString()}`, {
+          cache: "no-store",
+        });
 
         if (!response.ok) {
           throw new Error("Failed to fetch reserved seats");
@@ -86,9 +71,8 @@ export const Booking = ({ movie }: BookingProps) => {
 
           setReservedSeats(seats);
 
-          // Remove seats that have already been reserved
           setSelectedSeats((prev) =>
-            prev.filter((seat) => !seats.includes(seat))
+            prev.filter((seat) => !seats.includes(seat)),
           );
         }
       } catch (error) {
@@ -111,7 +95,6 @@ export const Booking = ({ movie }: BookingProps) => {
     };
   }, [selected, selectedDate, movie.id, movie.time, movie.hall]);
 
-  // Refresh reserved seats after successful booking
   const refreshReservedSeats = async () => {
     if (!movie.time || !movie.hall) return;
 
@@ -122,10 +105,9 @@ export const Booking = ({ movie }: BookingProps) => {
       hall: movie.hall,
     });
 
-    const response = await fetch(
-      `/api/seats?${params.toString()}`,
-      { cache: "no-store" }
-    );
+    const response = await fetch(`/api/seats?${params.toString()}`, {
+      cache: "no-store",
+    });
 
     if (!response.ok) {
       throw new Error("Failed to refresh reserved seats");
@@ -140,8 +122,6 @@ export const Booking = ({ movie }: BookingProps) => {
   return (
     <div className="w-full max-w-[1280px] min-h-screen mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 bg-white dark:bg-[#09090B]">
       <div className="w-full min-w-0">
-
-        {/* Step 01 */}
         <div className="w-full min-h-[32px] mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-8 h-8 shrink-0 bg-[#1717171A] dark:bg-[#27272A] rounded-full text-[#171717] dark:text-[#FAFAFA] text-[12px] font-semibold flex items-center justify-center">
@@ -158,10 +138,7 @@ export const Booking = ({ movie }: BookingProps) => {
           </div>
         </div>
 
-        {/* Date selection */}
         <div className="w-full mb-10 sm:mb-12 flex flex-col gap-4">
-
-          {/* Dates */}
           <div className="w-full min-w-0">
             <div className="w-full flex gap-2 overflow-x-auto pb-2">
               {dates.map((date, index) => {
@@ -199,7 +176,6 @@ export const Booking = ({ movie }: BookingProps) => {
             </div>
           </div>
 
-          {/* Showtime */}
           <button
             disabled={isStarted || !movie.time}
             onClick={() => setSelected(!selected)}
@@ -215,12 +191,8 @@ export const Booking = ({ movie }: BookingProps) => {
           </button>
         </div>
 
-        {/* Step 02 + Booking */}
         <div className="w-full min-w-0 flex flex-col lg:flex-row gap-8">
-
-          {/* Seat selection */}
           <div className="w-full min-w-0 flex flex-col gap-6">
-
             <div className="w-full min-h-[32px] flex flex-wrap justify-between items-center gap-3">
               <div className="flex gap-3 items-center min-w-0">
                 <div className="w-8 h-8 shrink-0 rounded-full bg-[#1717171A] dark:bg-[#27272A] flex items-center justify-center text-[12px] font-semibold text-[#171717] dark:text-[#FAFAFA]">
@@ -239,7 +211,6 @@ export const Booking = ({ movie }: BookingProps) => {
 
             {selected ? (
               <div className="w-full min-w-0">
-
                 {isLoadingSeats ? (
                   <div className="w-full min-h-[400px] flex items-center justify-center text-sm text-[#737373] dark:text-[#A1A1AA]">
                     Loading seats...
@@ -257,7 +228,6 @@ export const Booking = ({ movie }: BookingProps) => {
                   </div>
                 )}
 
-                {/* Seat legend */}
                 <div className="w-full min-h-[16.5px] flex flex-wrap gap-x-5 gap-y-2 justify-center mt-4">
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 rounded-[4px] bg-[#71717B4D]" />
@@ -274,7 +244,7 @@ export const Booking = ({ movie }: BookingProps) => {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-[4px] bg-[#27272A]" />
+                    <div className="w-3 h-3 rounded-[4px] border border-[#D6D3D1] bg-[#F5F5F5] dark:border-[#525252] dark:bg-[#262626]" />
                     <div className="text-[11px] text-[#737373] dark:text-[#A1A1AA]">
                       Taken
                     </div>
@@ -289,7 +259,8 @@ export const Booking = ({ movie }: BookingProps) => {
                 </div>
 
                 <div className="w-full mt-3 text-[#737373] dark:text-[#A1A1AA] text-[10px] flex flex-wrap justify-center text-center">
-                  {totalSeats} seats · Standard ₮ 20,000 · Select up to 8 · Use arrow keys to move between seats
+                  {totalSeats} seats · Standard ₮ 20,000 · Select up to 8 · Use
+                  arrow keys to move between seats
                 </div>
               </div>
             ) : (
@@ -297,7 +268,6 @@ export const Booking = ({ movie }: BookingProps) => {
             )}
           </div>
 
-          {/* Booking card */}
           <div className="w-full min-w-0 lg:w-[340px] lg:shrink-0">
             <BookingCard
               selected={selected}
@@ -307,7 +277,6 @@ export const Booking = ({ movie }: BookingProps) => {
               onBookingSuccess={refreshReservedSeats}
             />
           </div>
-
         </div>
       </div>
     </div>

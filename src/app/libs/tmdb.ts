@@ -1,4 +1,3 @@
-
 import { hallIds, SHOWTIMES } from "@/src/app/components/constants/halls";
 import { cache } from "react";
 
@@ -28,7 +27,10 @@ const getSlot = (index: number) => ({
 export const getNowPlayingMovies = cache(async () => {
   const movies = await requestMovieData<{ results: Movie[] }>("now_playing");
 
-  return movies.results.map((movie, index) => ({...movie, ...getSlot(index),}));
+  return movies.results.map((movie, index) => ({
+    ...movie,
+    ...getSlot(index),
+  }));
 });
 
 export const getMovieById = cache(async (id: string) => {

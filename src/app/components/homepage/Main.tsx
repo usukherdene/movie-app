@@ -1,4 +1,3 @@
-
 import { FeaturedMovie } from "@/src/app/components/homepage/FeaturedMovie";
 import { MovieSection } from "@/src/app/components/homepage/MovieSection";
 

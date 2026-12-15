@@ -1,7 +1,14 @@
 import { ArrowLeft, Star, Clock, Calendar } from "lucide-react";
 import { Badge } from "@/src/components/ui/badge";
 import { GENRES } from "@/src/app/components/constants/genres";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import Link from "next/link";
 
 type Props = {
@@ -16,52 +23,82 @@ export const FeaturedMovie = ({ movie }: Props) => {
     .map((cast) => cast.name)
     .join(" · ");
 
-  const trailer = movie.videos.results.find((video) => video.site === "YouTube" && video.type === "Trailer");
+  const trailer = movie.videos.results.find(
+    (video) => video.site === "YouTube" && video.type === "Trailer",
+  );
 
   return (
     <div className="relative mx-auto w-full min-h-[600px] sm:min-h-[560px] lg:min-h-[521px] rounded-[22px] overflow-hidden mt-5">
       <div className="absolute inset-0 z-10 ">
-        <img src={`https://image.tmdb.org/t/p/original/${movie.backdrop_path}`} alt="" className="absolute inset-0 w-full h-full object-cover" />
+        <img
+          src={`https://image.tmdb.org/t/p/original/${movie.backdrop_path}`}
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover"
+        />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,9,11,0.3)_0%,rgba(9,9,11,0.85)_55%,#09090B_100%)]" />
       </div>
 
       <div className="absolute inset-0 mx-auto w-full max-w-[80rem] z-20 px-4 sm:px-6 md:px-8 py-8 sm:py-9 lg:py-10 flex flex-col gap-6 sm:gap-8">
-        <Link href="/" className="w-fit h-[16px] flex items-center gap-2 text-[#9F9FA9]">
+        <Link
+          href="/"
+          className="w-fit h-[16px] flex items-center gap-2 text-[#9F9FA9]"
+        >
           <ArrowLeft size={16} />
-          <div className="text-white text-[12px] font-normal">Back to movies</div>
+          <div className="text-white text-[12px] font-normal">
+            Back to movies
+          </div>
         </Link>
 
         <div className="w-full flex flex-col sm:flex-row items-start sm:items-start lg:items-end gap-5 sm:gap-6 lg:gap-10">
           <div className="hidden sm:block w-[140px] h-[210px] md:w-[160px] md:h-[240px] lg:w-[176px] lg:h-[264px] shrink-0 rounded-[14px] overflow-hidden">
-            <img src={`https://image.tmdb.org/t/p/w500/${movie.poster_path}`} alt="" className="w-full h-full object-cover" />
+            <img
+              src={`https://image.tmdb.org/t/p/w500/${movie.poster_path}`}
+              alt=""
+              className="w-full h-full object-cover"
+            />
           </div>
 
           <div className="max-w-[872px] w-full min-w-0 flex flex-col gap-3 sm:gap-4 lg:gap-5">
-            <Badge variant="outline" className="px-3 cursor-pointer bg-[#00000099] border border-[#FFFFFF33] text-[10px] text-white font-semibold h-[20px] w-fit">
+            <Badge
+              variant="outline"
+              className="px-3 cursor-pointer bg-[#00000099] border border-[#FFFFFF33] text-[10px] text-white font-semibold h-[20px] w-fit"
+            >
               HALL A
             </Badge>
 
-            <div className="text-white text-3xl sm:text-3xl md:text-5xl lg:text-[60px] font-black leading-tight break-words">{movie.title}</div>
+            <div className="text-white text-3xl sm:text-3xl md:text-5xl lg:text-[60px] font-black leading-tight break-words">
+              {movie.title}
+            </div>
 
             <div className="w-full flex flex-wrap items-center gap-2 sm:gap-3">
               <Star size={12} className="text-[#E7E5E4] shrink-0" />
-              <div className="text-[#E7E5E4] text-[12px]">{movie.vote_average.toFixed(1)}</div>
+              <div className="text-[#E7E5E4] text-[12px]">
+                {movie.vote_average.toFixed(1)}
+              </div>
 
               <div className="text-[12px] text-[#52525C]">|</div>
 
               <Clock size={12} className="text-[#D4D4D8] shrink-0" />
-              <div className="text-[#D4D4D8] text-[12px]">{movie.runtime} min</div>
+              <div className="text-[#D4D4D8] text-[12px]">
+                {movie.runtime} min
+              </div>
 
               <div className="text-[12px] text-[#52525C]">|</div>
 
               <div className="text-[#D4D4D8] text-[12px]">{movieGenres}</div>
             </div>
 
-            <div className="text-[13px] sm:text-[14px] leading-[20px] text-[#D4D4D8] font-normal">{movie.overview}</div>
+            <div className="text-[13px] sm:text-[14px] leading-[20px] text-[#D4D4D8] font-normal">
+              {movie.overview}
+            </div>
 
             <div className="w-full flex flex-wrap gap-1">
-              <div className="text-[12px] text-[#E4E4E7] font-semibold">Starring</div>
-              <div className="text-[12px] text-[#9F9FA9] font-normal">{starring}</div>
+              <div className="text-[12px] text-[#E4E4E7] font-semibold">
+                Starring
+              </div>
+              <div className="text-[12px] text-[#9F9FA9] font-normal">
+                {starring}
+              </div>
             </div>
 
             {trailer && (
@@ -69,7 +106,9 @@ export const FeaturedMovie = ({ movie }: Props) => {
                 <DialogTrigger>
                   <div className="w-[128px] h-[32px] bg-[#FFFFFF0D] rounded-[10px] border border-[#FFFFFF33] text-white flex items-center justify-between px-[10px]">
                     <Calendar size={16} />
-                    <div className="text-[14px] text-white font-medium">Watch trailer</div>
+                    <div className="text-[14px] text-white font-medium">
+                      Watch trailer
+                    </div>
                   </div>
                 </DialogTrigger>
 

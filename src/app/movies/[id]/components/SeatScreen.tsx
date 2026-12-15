@@ -1,4 +1,3 @@
-
 import { BookSeats } from "./BookSeats";
 
 type BookingProps = {

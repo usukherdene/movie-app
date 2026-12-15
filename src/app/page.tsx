@@ -6,7 +6,8 @@ import { Footer } from "./components/homepage/Footer";
 const HomePage = async () => {
   const movies = await getNowPlayingMovies();
 
-  const featuredMovie = movies.length > 0 ? await getMovieById(String(movies[0].id)) : null;
+  const featuredMovie =
+    movies.length > 0 ? await getMovieById(String(movies[0].id)) : null;
 
   return (
     <div>

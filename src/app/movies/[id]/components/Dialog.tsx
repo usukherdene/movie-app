@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -23,6 +22,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { bookingSchema, BookingValues } from "@/src/lib/schema";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 type DialogSectionProps = {
   movie: MovieDetails;
@@ -40,6 +40,7 @@ export const DialogSection = ({
   onBookingSuccess,
 }: DialogSectionProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
 
   const form = useForm<BookingValues>({
     resolver: zodResolver(bookingSchema),
@@ -49,71 +50,78 @@ export const DialogSection = ({
     },
   });
 
-  const onSubmit = async (data: BookingValues) => {
-    try {
-      setIsSubmitting(true);
-      form.clearErrors("root");
+const onSubmit = async (data: BookingValues) => {
+  try {
+    setIsSubmitting(true);
+    form.clearErrors("root");
 
-      const response = await fetch("/api/seats", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          movieId: String(movie.id),
-          date: format(selectedDate, "yyyy-MM-dd"),
-          time: movie.time,
-          hall: movie.hall,
-          seats: selectedSeats,
-        }),
-      });
-
-      // Response-ийг зөвхөн нэг удаа уншина
-      const result = await response.json();
-
-      // Өмнө нь өөр хэрэглэгч захиалсан суудал байвал
-      if (response.status === 409) {
-        await onBookingSuccess?.();
-
-        form.setError("root", {
-          message: `Already reserved: ${(
-            result.reservedSeats ?? []
-          ).join(", ")}`,
-        });
-
-        return;
-      }
-
-      // Серверээс алдаа ирсэн бол
-      if (!response.ok) {
-        throw new Error(
-          result.details || result.error || "Failed to save seats"
-        );
-      }
-
-      console.log("Booking successful:", {
-        ...data,
+    const response = await fetch("/api/seats", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        movieId: String(movie.id),
+        title: movie.title,
+        posterPath: String(movie.poster_path ?? ""),
+        date: format(selectedDate, "yyyy-MM-dd"),
+        time: String(movie.time ?? ""),
+        hall: String(movie.hall ?? ""),
         seats: selectedSeats,
+        fullName: data.fullName,
+        phone: data.phone,
         totalPrice,
-      });
+      }),
+    });
 
-      // Захиалга амжилттай бол суудлын мэдээллийг дахин татна
+    const result = await response.json();
+
+    if (response.status === 409) {
       await onBookingSuccess?.();
 
-      form.reset();
-    } catch (error) {
-      console.error("Booking error:", error);
-
       form.setError("root", {
-        message:
-          error instanceof Error
-            ? error.message
-            : "Something went wrong",
+        message: `Already reserved: ${(result.reservedSeats ?? []).join(", ")}`,
       });
-    } finally {
-      setIsSubmitting(false);
+
+      return;
     }
-  };
+
+    if (!response.ok) {
+      throw new Error(result.details || result.error || "Failed to save booking");
+    }
+
+    if (!result.ticketId) {
+      throw new Error("Ticket ID was not returned");
+    }
+
+    await onBookingSuccess?.();
+
+    const params = new URLSearchParams({
+      ticketId: result.ticketId,
+      title: movie.title,
+      posterPath: String(movie.poster_path ?? ""),
+      fullName: data.fullName,
+      phone: data.phone,
+      date: format(selectedDate, "yyyy-MM-dd"),
+      time: String(movie.time ?? ""),
+      hall: String(movie.hall ?? ""),
+      seats: selectedSeats.join(","),
+      totalPrice: String(totalPrice),
+    });
+
+    form.reset();
+    router.push(`/tickets/${movie.id}?${params.toString()}`);
+  } catch (error) {
+    console.error("Booking error:", error);
+
+    form.setError("root", {
+      message:
+        error instanceof Error ? error.message : "Something went wrong",
+    });
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
   return (
     <Dialog>
@@ -222,7 +230,7 @@ export const DialogSection = ({
             >
               <ShieldCheck size={16} />
               {isSubmitting
-                ? "Reserving..."
+                ? "Reserving your seats..."
                 : `Confirm booking · ₮ ${totalPrice.toLocaleString("en-US")}`}
             </Button>
           </form>

@@ -1,6 +1,6 @@
-
 import { put, list, get } from "@vercel/blob";
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 
 type SeatData = {
   movieId: string;
@@ -10,21 +10,24 @@ type SeatData = {
   seats: string[];
 };
 
+type BookingData = SeatData & {
+  title: string;
+  posterPath: string;
+  fullName: string;
+  phone: string;
+  totalPrice: number;
+};
+
 const getFilePath = (data: Omit<SeatData, "seats">) => {
   return `suudal/${data.movieId}_${data.date}_${data.time.replace(":", "-")}_${data.hall}.json`;
 };
 
-// Read reserved seats from private Blob
-const getReservedSeats = async (
-  pathname: string
-): Promise<string[]> => {
+const getReservedSeats = async (pathname: string): Promise<string[]> => {
   const { blobs } = await list({
     prefix: pathname,
   });
 
-  const blob = blobs.find(
-    (item) => item.pathname === pathname
-  );
+  const blob = blobs.find((item) => item.pathname === pathname);
 
   if (!blob) {
     return [];
@@ -44,7 +47,6 @@ const getReservedSeats = async (
   return data.seats;
 };
 
-// GET reserved seats
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
@@ -57,7 +59,7 @@ export async function GET(request: NextRequest) {
     if (!movieId || !date || !time || !hall) {
       return NextResponse.json(
         { error: "Missing parameters" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -72,8 +74,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ seats });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : String(error);
+    const message = error instanceof Error ? error.message : String(error);
 
     console.error("GET seats error:", error);
 
@@ -82,46 +83,52 @@ export async function GET(request: NextRequest) {
         error: "Failed to fetch seats",
         details: message,
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
-// POST reserve seats
 export async function POST(request: NextRequest) {
   try {
-    const data: SeatData = await request.json();
+    const data: BookingData = await request.json();
 
-    const { movieId, date, time, hall, seats } = data;
-
-    if (
-      !movieId ||
-      !date ||
-      !time ||
-      !hall ||
-      !Array.isArray(seats) ||
-      seats.length === 0 ||
-      !seats.every((seat) => typeof seat === "string")
-    ) {
-      return NextResponse.json(
-        { error: "Invalid booking data" },
-        { status: 400 }
-      );
-    }
-
-    const pathname = getFilePath({
+    const {
       movieId,
+      title,
+      posterPath,
       date,
       time,
       hall,
-    });
+      seats,
+      fullName,
+      phone,
+      totalPrice,
+    } = data;
 
-    // Get existing reserved seats
+    if (
+      !movieId ||
+      !title ||
+      !date ||
+      !time ||
+      !hall ||
+      !fullName ||
+      !phone ||
+      !Array.isArray(seats) ||
+      seats.length === 0 ||
+      !seats.every((seat) => typeof seat === "string") ||
+      !Number.isFinite(totalPrice)
+    ) {
+      return NextResponse.json(
+        { error: "Invalid booking data" },
+        { status: 400 },
+      );
+    }
+
+    const pathname = getFilePath({ movieId, date, time, hall });
     const reservedSeats = await getReservedSeats(pathname);
 
-    // Check whether selected seats are already reserved
     const alreadyReserved = seats.filter((seat) =>
-      reservedSeats.includes(seat)
+      reservedSeats.includes(seat),
     );
 
     if (alreadyReserved.length > 0) {
@@ -130,15 +137,38 @@ export async function POST(request: NextRequest) {
           error: "Some seats are already reserved",
           reservedSeats: alreadyReserved,
         },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
-    // Save updated reserved seats
-    const updatedSeats = [
-      ...reservedSeats,
-      ...seats,
-    ];
+    const ticketId = randomUUID();
+
+    const ticket = {
+      ticketId,
+      movieId,
+      title,
+      posterPath,
+      date,
+      time,
+      hall,
+      seats,
+      fullName,
+      phone,
+      totalPrice,
+      checkedIn: false,
+    };
+
+    await put(
+      `tickets/${ticketId}.json`,
+      JSON.stringify(ticket),
+      {
+        access: "private",
+        addRandomSuffix: false,
+        contentType: "application/json",
+      },
+    );
+
+    const updatedSeats = [...reservedSeats, ...seats];
 
     await put(
       pathname,
@@ -154,25 +184,25 @@ export async function POST(request: NextRequest) {
         addRandomSuffix: false,
         allowOverwrite: true,
         contentType: "application/json",
-      }
+      },
     );
 
     return NextResponse.json({
       success: true,
       seats: updatedSeats,
+      ticketId,
     });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : String(error);
+    const message = error instanceof Error ? error.message : String(error);
 
     console.error("POST seats error:", error);
 
     return NextResponse.json(
       {
-        error: "Failed to save seats",
+        error: "Failed to save booking",
         details: message,
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

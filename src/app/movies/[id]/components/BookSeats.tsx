@@ -1,4 +1,3 @@
-
 import { HALLS } from "@/src/app/components/constants/halls";
 
 type BookingProps = {
@@ -51,12 +50,12 @@ export const BookSeats = ({
                           setSelectedSeats((prev) =>
                             prev.includes(seatId)
                               ? prev.filter((seat) => seat !== seatId)
-                              : [...prev, seatId]
+                              : [...prev, seatId],
                           );
                         }}
                         className={`flex flex-col items-center justify-center w-8 h-8 border-b-[3px] rounded-t-[10px] rounded-b-[4px] shrink-0 text-[10px] font-medium transition-colors ${
                           isReserved
-                            ? "bg-[#27272A] text-[#71717A] border-b-[#52525B] cursor-not-allowed dark:bg-[#27272A] dark:text-[#71717A] dark:border-b-[#52525B]"
+                            ? "bg-[#F5F5F5] text-[#737373] border-b-[#D6D3D1] cursor-not-allowed dark:bg-[#262626] dark:text-[#A1A1A1] dark:border-b-[#525252]"
                             : isSelected
                               ? "bg-[#171717] text-white border-b-[#171717] dark:bg-[#F5F5F5] dark:text-[#171717] dark:border-b-[#F5F5F5]"
                               : isVip

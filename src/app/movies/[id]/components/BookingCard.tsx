@@ -1,4 +1,3 @@
-
 import { Armchair } from "lucide-react";
 import { format } from "date-fns";
 import { HALLS } from "@/src/app/components/constants/halls";
@@ -19,9 +18,7 @@ export const BookingCard = ({
   selectedSeats,
   onBookingSuccess,
 }: TimeProps) => {
-  const hall = movie.hall
-    ? HALLS[movie.hall as keyof typeof HALLS]
-    : undefined;
+  const hall = movie.hall ? HALLS[movie.hall as keyof typeof HALLS] : undefined;
 
   const totalPrice = selectedSeats.reduce((total, seat) => {
     const row = seat.match(/^[A-Z]+/)?.[0];
